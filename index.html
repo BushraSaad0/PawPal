@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PawPal — Pet Care Prototype</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <button type="button" class="brand" data-screen="home">
+        <img src="images/paw.svg" alt="" class="brand-icon">
+        <span>PawPal</span>
+      </button>
+      <nav aria-label="Main navigation">
+        <button type="button" data-screen="home">Home</button>
+        <button type="button" data-screen="pets">My Pets</button>
+        <button type="button" data-screen="add-pet">Add Pet</button>
+        <button type="button" data-screen="shop">Shop</button>
+        <button type="button" data-screen="gifts">Gifts</button>
+        <button type="button" data-screen="consult">Vet Consult</button>
+      </nav>
+      <div class="nav-tools">
+        <button type="button" id="contrastToggle" class="secondary small" aria-pressed="false">High Contrast</button>
+        <button type="button" id="authBtn" class="secondary small" data-screen="login">Log In</button>
+        <button type="button" class="cart-btn" data-screen="cart" aria-label="Shopping cart">
+          Cart (<span id="cartCount">0</span>)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="app" tabindex="-1"></main>
+
+  <footer class="footer">
+    <p>PawPal Phase 3 Interactive Prototype · Adaptive UX &amp; Friction Detection Demo</p>
+    <details class="friction-log">
+      <summary>Friction log (<span id="flCount">0</span> events this session)</summary>
+      <ol id="flList"></ol>
+    </details>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="db.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
