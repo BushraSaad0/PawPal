@@ -5,9 +5,9 @@ Course project for **User Interface Design (HCI 2011)**, Umm Al-Qura University 
 
 | | |
 |---|---|
-| **Live demo** | [ADD NETLIFY LINK] |
-| **Demo video (2–3 min)** | [ADD VIDEO LINK] |
-| **Figma design** | [ADD FIGMA LINK] |
+| **Live demo** | https://project-pawpal-team16.netlify.app |
+| **Demo video (2–3 min)** | https://drive.google.com/file/d/1QUfDbgD6E39CA-M0w03yzrC3QsWRb58b/view?usp=drivesdk |
+| **Figma design** | https://www.figma.com/design/SXuGCxJREJnQzWRJ5pRGhY/Untitled?node-id=0-1&t=aiRVaDOMdXRcaH3P-1 |
 
 ## What is PawPal?
 
@@ -78,7 +78,7 @@ Passwords and e-mail addresses are never saved. More details are in `README-DB.m
 
 ## Use of AI tools
 
-Claude (Anthropic) was used for code review and fixes, for the AI-assisted usability evaluation (heuristic audit and persona walkthroughs) and for drafting parts of the report, with the instructor's permission. See Appendix C of the final report for the full disclosure.
+Claude (Anthropic) and ChatGPT (OpenAI) were used for code review and fixes, AI-assisted usability evaluation (heuristic audit and persona walkthroughs), and drafting parts of the report, with the instructor's permission. All project decisions and final content were reviewed by the team. See Appendix C of the final report for the full disclosure.
 
 ## Team
 
