@@ -1,34 +1,86 @@
-# PawPal — Pet Care Web Application
+# PawPal – Pet Care App
 
-PawPal is a front-end pet-care web application prototype developed for HCI 2011 (Team 16).
+A pet-care web application prototype with adaptive UX and friction detection.
+Course project for **User Interface Design (HCI 2011)**, Umm Al-Qura University – **Team 16**.
 
-## Features
-- Home, My Pets, Add Pet, Shop, Gifts, and Vet Consult screens
-- Pet profile forms and client-side interaction flows
-- Adaptive UX support, contextual hints, validation feedback, and high-contrast mode
-- Session-level friction event logging in the interface
+| | |
+|---|---|
+| **Live demo** | [ADD NETLIFY LINK] |
+| **Demo video (2–3 min)** | [ADD VIDEO LINK] |
+| **Figma design** | [ADD FIGMA LINK] |
+
+## What is PawPal?
+
+PawPal lets pet owners create an account (or continue as a guest), save pet profiles, shop for pet products, order gifts and request a veterinary consultation. The interface senses when a user is struggling and adapts to help, and interaction events are saved to a database so they can be monitored.
+
+Shopping, payment, Face ID and the veterinary chat are **demonstrations only**: there is no payment gateway and no real veterinarian service.
+
+## Main features
+
+- Create account, log in, forgot password, guest mode, Face ID dialog (demo)
+- Pet profiles: add pets, switch between pets, pet information pages
+- Shop: search, category filters, sorting, and "Recommended for [pet]" picks
+- Cart, checkout with order summary, demo payment
+- Gifts and veterinary consultation request with chat (demo)
+- High Contrast mode that the user can switch on or off
+
+## Adaptive UX and friction detection
+
+- **Hesitation sensing:** if a field stays focused for 8 seconds with no input, its help text is shown and a hesitation event is logged.
+- **Dynamic error adaptation:** all forms use field-level messages with a warning icon. After 3 errors the interface switches to a simplified, high-contrast layout with larger controls and all hints visible.
+- **User control:** the user can leave the adaptive mode with the "Back to normal view" button or the Escape key.
+- **Friction log:** every event is shown in the footer panel and saved to the database.
+
+## Phase 4 refinements (from the AI-assisted evaluation)
+
+1. **Higher contrast:** primary colour changed from `#d97706` to `#b45309` (white text on buttons: 3.19:1 → 5.02:1).
+2. **Specific error messages:** each empty field has its own message and a warning icon.
+3. **Checkout order summary:** items, quantities, total, an "Edit cart" link and "Step 1 of 2".
 
 ## Technologies
-- HTML5
-- CSS3
-- Vanilla JavaScript
-- Optional Supabase integration (database bonus)
+
+- HTML5, CSS3, vanilla JavaScript (no framework)
+- Supabase (PostgreSQL) for interaction logs and pets, through `supabase-js` 2.45.4 loaded from a CDN
+- Netlify for hosting; Figma for the design
+
+## Project structure
+
+```
+index.html            Page shell and navigation
+styles.css            Styles, normal and high-contrast themes
+app.js                Application logic, views, validation, adaptive behaviour
+db.js                 Supabase integration (logs and pets)
+images/               Illustrations and product images
+supabase-setup.sql    Database tables and policies
+README-DB.md          Database setup details
+```
 
 ## Run locally
+
 1. Download or clone this repository.
-2. Open `index.html` in a browser, or use a local development server such as VS Code Live Server.
+2. Open the folder in VS Code and start it with the **Live Server** extension (right-click `index.html` → *Open with Live Server*), or open `index.html` in a browser.
+3. The app works without the database. To enable it, follow the steps below.
 
-## Optional Supabase configuration
-The database integration is optional and is disabled by default in this public source package.
-To configure your own Supabase project, add your Project URL and publishable/anon key in `db.js`.
-Do not use a service-role key in browser code. Configure restrictive Row Level Security policies
-before enabling database access, and do not store real personal or sensitive data in this course prototype.
+## Database setup (optional)
 
-The Supabase setup SQL is intentionally not included in this public package because the original
-prototype policies were permissive and the setup script contains table-drop statements.
+1. Create a project at [supabase.com](https://supabase.com).
+2. In the SQL Editor, run `supabase-setup.sql` once. **Warning:** the script starts with `drop table`, so it deletes existing data in the two tables.
+3. Copy your Project URL and public (anon) key into the top of `db.js`.
+4. Open the app, trigger an error (for example, press *Create Account* with empty fields) and check the `interaction_logs` table in the Table Editor.
 
-## Live prototype
-https://dulcet-salmiakki-d5d841.netlify.app/
+Passwords and e-mail addresses are never saved. More details are in `README-DB.md`.
+
+## Limitations
+
+- Course prototype: use fake data only.
+- The database is open for the prototype (no user accounts or per-user policies). Supabase Auth with row-level security is future work.
+- The adaptive thresholds (8 seconds, 3 errors) were chosen for demonstration and were not tuned with real users.
+
+## Use of AI tools
+
+Claude (Anthropic) was used for code review and fixes, for the AI-assisted usability evaluation (heuristic audit and persona walkthroughs) and for drafting parts of the report, with the instructor's permission. See Appendix C of the final report for the full disclosure.
 
 ## Team
-Team 16 — HCI 2011, Umm Al-Qura University
+
+- Bushra Saad – 446002602
+- Asayel Bijad – 446002680
