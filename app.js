@@ -252,14 +252,28 @@
     </div>`;
   }
 
+  function stepper(current) {
+    const steps = ['Delivery', 'Payment'];
+    return `<ol class="stepper" aria-label="Checkout progress">${steps.map((label, i) => {
+      const n = i + 1;
+      const cls = n < current ? 'done' : n === current ? 'current' : '';
+      return `<li class="${cls}"${n === current ? ' aria-current="step"' : ''}><span class="step-dot">${n < current ? '✓' : n}</span><span>${label}</span></li>`;
+    }).join('')}</ol>`;
+  }
+
   function productImg(p) {
     return `<img src="${p.img}" data-fallback="${p.fallback}" alt="${esc(p.name)}">`;
+  }
+
+  function forPet(p) {
+    const pet = currentPet();
+    return !!pet && p.for.includes(pet.type);
   }
 
   function productCard(p) {
     return `<article class="product">
       <div class="product-art" aria-hidden="true">${productImg(p)}</div>
-      <span class="tag">${esc(p.category)}</span>
+      <span class="tag">${esc(p.category)}</span>${forPet(p) ? `<span class="tag pet-tag">For ${esc(currentPet().name)}</span>` : ''}
       <h3>${esc(p.name)}</h3>
       <p>${esc(p.desc)}</p>
       <strong>${money(p.price)}</strong>
@@ -281,7 +295,9 @@
       'price-desc': (a, b) => b.price - a.price,
       'name': (a, b) => a.name.localeCompare(b.name)
     };
-    return sorters[state.shopSort] ? [...list].sort(sorters[state.shopSort]) : list;
+    if (sorters[state.shopSort]) return [...list].sort(sorters[state.shopSort]);
+    // Default order: products that suit the active pet come first
+    return [...list].sort((a, b) => Number(forPet(b)) - Number(forPet(a)));
   }
 
   function recommendedHtml() {
@@ -399,8 +415,52 @@
       <div class="pet-actions">
         <button type="button" class="small" data-shop-for="${i}">Shop for ${esc(pt.name)}</button>
         <button type="button" class="secondary small" data-screen="consult">Ask a vet</button>
+        <button type="button" class="danger small" data-delete-pet="${i}" aria-label="Delete ${esc(pt.name)}">Delete</button>
       </div>
     </article>`).join('');
+  }
+
+  // Centered "are you sure" box. Resolves true only for "Yes" (Esc counts as "No").
+  function confirmDelete(name) {
+    return new Promise(resolve => {
+      const box = document.createElement('dialog');
+      box.className = 'confirm-box';
+      box.dir = 'ltr';
+      box.setAttribute('aria-labelledby', 'confirmText');
+      box.innerHTML = `<form method="dialog">
+        <p id="confirmText">Are you sure you want to delete <bdi>${esc(name)}</bdi>?</p>
+        <div class="confirm-actions">
+          <button value="yes">Yes</button>
+          <button value="no" class="secondary" autofocus>No</button>
+        </div>
+      </form>`;
+      box.addEventListener('close', () => { box.remove(); resolve(box.returnValue === 'yes'); });
+      document.body.append(box);
+      box.showModal();
+    });
+  }
+
+  async function deletePet(pet, button) {
+    if (!pet || !(await confirmDelete(pet.name))) return;
+    button.disabled = true;
+    if (window.PawPalDB && window.PawPalDB.enabled) {
+      await pet.saving; // a just-added pet gets its id once saving finishes
+      if (pet.id && !(await window.PawPalDB.deletePet(pet.id))) {
+        button.disabled = false;
+        bannerToast(`Couldn't delete ${pet.name}. Please try again.`);
+        return;
+      }
+    }
+    // The list may have been reloaded while we were waiting, so match by id too.
+    const i = state.pets.findIndex(p => p === pet || (pet.id && p.id === pet.id));
+    if (i === -1) return;
+    state.pets.splice(i, 1);
+    if (i < state.activePet) state.activePet -= 1;
+    state.activePet = Math.max(0, Math.min(state.activePet, state.pets.length - 1));
+    state.justSaved = null;
+    emit('pet_deleted');
+    render();
+    bannerToast(`${pet.name} was deleted.`);
   }
 
   function render() {
@@ -635,7 +695,8 @@
       case 'gifts': {
         const isGifts = state.screen === 'gifts';
         const cats = ['All', 'Food', 'Toys', 'Treats', 'Accessories'];
-        const sortOpts = [['featured', 'Featured'], ['price-asc', 'Price: low to high'], ['price-desc', 'Price: high to low'], ['name', 'Name (A–Z)']];
+        const sortPet = currentPet();
+        const sortOpts = [['featured', sortPet ? `Best for ${esc(sortPet.name)}` : 'Featured'], ['price-asc', 'Price: low to high'], ['price-desc', 'Price: high to low'], ['name', 'Name (A–Z)']];
         html = shell(
           isGifts ? 'Gifts' : 'Find a Suitable Product',
           isGifts ? 'Special treats for your beloved pets ♡' : 'Browse essentials selected for your pet.',
@@ -719,12 +780,12 @@
               <strong>${money(x.qty * x.price)}</strong>
             </div>`).join('')}
             <div class="total"><b>Total</b><b>${money(orderTotal)}</b></div>
-            <button type="button" class="text-button" data-screen="cart">← Edit cart</button>
+            <button type="button" class="secondary back-cart" data-screen="cart">← Back to cart</button>
           </div>` : '';
         html = shell(
           'Checkout',
-          'Step 1 of 2 · Complete your delivery information.',
-          `${orderSummary}<form class="card adaptive-form" novalidate data-form="checkout">
+          '',
+          `${stepper(1)}${orderSummary}<form class="card adaptive-form" novalidate data-form="checkout">
             ${field('fullName', 'Full Name', 'text', 'Your name')}
             ${field('address', 'Delivery Address', 'text', 'Street, district, city')}
             ${field('phone', 'Phone Number', 'tel', '05xxxxxxxx')}
@@ -737,8 +798,8 @@
       case 'payment':
         html = shell(
           'Payment Method',
-          'Step 2 of 2 · Choose your preferred payment method.',
-          `<form class="card" data-form="payment">
+          '',
+          `${stepper(2)}<form class="card" data-form="payment">
             <label class="choice"><input type="radio" name="method" value="Card" checked> Credit / Debit Card</label>
             <label class="choice"><input type="radio" name="method" value="Apple Pay"> Apple Pay</label>
             <label class="choice"><input type="radio" name="method" value="Cash on Delivery"> Cash on Delivery</label>
@@ -890,6 +951,7 @@
       render();
     }));
     app.querySelectorAll('[data-clear]').forEach(b => b.addEventListener('click', clearShopFilters));
+    app.querySelectorAll('[data-delete-pet]').forEach(b => b.addEventListener('click', () => deletePet(state.pets[Number(b.dataset.deletePet)], b)));
     app.querySelectorAll('[data-shop-for]').forEach(b => b.addEventListener('click', () => {
       state.activePet = Number(b.dataset.shopFor);
       go('shop');
@@ -1044,7 +1106,7 @@
       state.justSaved = newPet.name;
       state.selectedPetType = data.petType;
       emit('pet_saved', { petType: data.petType });
-      if (window.PawPalDB) window.PawPalDB.savePet(newPet);
+      if (window.PawPalDB) newPet.saving = window.PawPalDB.savePet(newPet);
       go('pets');
       bannerToast(`${newPet.name} saved to My Pets!`);
     } else if (kind === 'checkout') {
