@@ -5,9 +5,9 @@ Course project for **User Interface Design (HCI 2011)**, Umm Al-Qura University 
 
 | | |
 |---|---|
-| **Live demo** | https://project-pawpal-team16.netlify.app |
+| **Live demo** | https://peppy-genie-fb7256.netlify.app/⁠ |
 | **Demo video (2–3 min)** | https://drive.google.com/file/d/1QUfDbgD6E39CA-M0w03yzrC3QsWRb58b/view?usp=drivesdk |
-| **Figma design** | https://www.figma.com/design/SXuGCxJREJnQzWRJ5pRGhY/Untitled?node-id=0-1&t=aiRVaDOMdXRcaH3P-1 |
+| **Figma design** | https://www.figma.com/proto/u0QPUMj2hy9oZ2bCtwP9ay/PawPal--Copy-?node-id=39-1105&p=f&t=drOYzCndv2n7SBeJ-1&scaling=min- |
 
 ## What is PawPal?
 
