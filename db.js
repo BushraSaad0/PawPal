@@ -5,8 +5,8 @@
 (() => {
   'use strict';
 
-  const SUPABASE_URL = 'PASTE_SUPABASE_URL';
-  const SUPABASE_KEY = 'PASTE_SUPABASE_ANON_KEY';
+  const SUPABASE_URL = 'https://gktlhugppqbnnypjiefn.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_DYoPu2AqXzQ3B6qanZiEWA_BgAVCDG2';
 
   const configured = !SUPABASE_URL.startsWith('PASTE') && !SUPABASE_KEY.startsWith('PASTE');
   const uuid = () => (crypto.randomUUID ? crypto.randomUUID()
@@ -28,7 +28,8 @@
     enabled: false,
     logEvent: async () => {},
     savePet: async () => {},
-    loadPets: async () => []
+    loadPets: async () => [],
+    deletePet: async () => true
   };
 
   if (!configured || !window.supabase) {
@@ -57,14 +58,15 @@
 
   async function savePet(pet) {
     try {
-      const { error } = await sb.from('pets').insert({
+      const { data, error } = await sb.from('pets').insert({
         device_id: deviceId,
         name: pet.name,
         type: pet.type,
         age: Number(pet.age),
         weight: Number(pet.weight)
-      });
+      }).select('id').single();
       if (error) console.error('[db] save pet failed:', error.message);
+      else pet.id = data.id;
     } catch (err) {
       console.error('[db] save pet failed:', err);
     }
@@ -73,14 +75,29 @@
   async function loadPets() {
     try {
       const { data, error } = await sb.from('pets')
-        .select('name,type,age,weight')
+        .select('id,name,type,age,weight')
         .eq('device_id', deviceId)
         .order('created_at', { ascending: true });
       if (error) { console.error('[db] load pets failed:', error.message); return []; }
-      return (data || []).map(p => ({ type: p.type, name: p.name, age: String(p.age), weight: String(p.weight) }));
+      const hidden = deletedIds();
+      return (data || []).filter(p => !hidden.includes(p.id)).map(p => ({ id: p.id, type: p.type, name: p.name, age: String(p.age), weight: String(p.weight) }));
     } catch (err) {
       console.error('[db] load pets failed:', err);
       return [];
+    }
+  }
+
+  // Deleted pets are remembered in this browser and hidden, so no database change is needed.
+  function deletedIds() {
+    try { return JSON.parse(localStorage.getItem('pawpal_deleted')) || []; } catch (e) { return []; }
+  }
+
+  async function deletePet(id) {
+    try {
+      localStorage.setItem('pawpal_deleted', JSON.stringify([...deletedIds(), id]));
+      return true;
+    } catch (e) {
+      return false;
     }
   }
 
@@ -90,5 +107,5 @@
     logEvent(type, screen, details);
   });
 
-  window.PawPalDB = { enabled: true, logEvent, savePet, loadPets };
+  window.PawPalDB = { enabled: true, logEvent, savePet, loadPets, deletePet };
 })();
