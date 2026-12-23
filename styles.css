@@ -1,3 +1,4 @@
+
 :root {
   --bg: #fdfaf6;
   --surface: #ffffff;
@@ -594,7 +595,6 @@ body.frustrated .adaptive-form button {
   }
 }
 
-
 /* Shop toolbar: filters, sort, sections */
 .toolbar-row {
   display: flex;
@@ -806,7 +806,6 @@ body.high-contrast button.text-button {
   color: var(--primary);
 }
 
-
 /* Flexible flow: next steps, per-pet actions, pet switcher */
 .next-steps {
   margin-bottom: 18px;
@@ -851,7 +850,6 @@ body.high-contrast button.text-button {
   font-weight: 600;
 }
 
-
 /* Before login: only brand and the contrast toggle are shown */
 body.logged-out .navbar nav,
 body.logged-out .cart-btn,
@@ -885,7 +883,6 @@ body.logged-out #authBtn {
   text-align: left;
 }
 
-
 /* Session friction log (footer) */
 .friction-log { max-width: 900px; margin: 12px auto 0; text-align: left; font-size: 0.9rem; }
 .friction-log summary { cursor: pointer; font-weight: 600; }
@@ -911,3 +908,40 @@ body.logged-out #authBtn {
 .order-summary .text-button {
   margin-top: 10px;
 }
+
+/* Checkout: visual step indicator and back button */
+.stepper { list-style: none; display: flex; margin: 0 0 20px; padding: 0; }
+.stepper li { flex: 1; position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--muted); font-weight: 600; }
+.stepper li + li::before { content: ""; position: absolute; top: 17px; right: calc(50% + 24px); width: calc(100% - 48px); height: 3px; background: var(--border); }
+.stepper li.current::before, .stepper li.done::before { background: var(--primary); }
+.step-dot { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; border: 2px solid var(--border); background: var(--surface); }
+.stepper li.current, .stepper li.done { color: var(--text); }
+.stepper li.current .step-dot, .stepper li.done .step-dot { background: var(--primary); border-color: var(--primary); color: #ffffff; }
+body.high-contrast .stepper li.current .step-dot, body.high-contrast .stepper li.done .step-dot { color: #000000; }
+.order-summary .back-cart { margin-top: 12px; }
+.pet-tag { margin-left: 0; }
+
+/* Delete button for pets in the My Pets list */
+.pet-actions .delete-pet {
+  background: #fff1f2;
+  color: #be123c;
+  border: 1px solid #fecdd3;
+}
+
+.pet-actions .delete-pet:hover {
+  background: #ffe4e6;
+}
+
+body.high-contrast .pet-actions .delete-pet {
+  background: #2a0008;
+  color: #ffffff;
+  border: 1px solid #ff8a9b;
+}
+
+button.danger { background: transparent; color: var(--error); border: 1px solid var(--error); }
+button.danger:hover { background: var(--error); color: var(--surface); }
+
+.confirm-box { margin: auto; width: min(90vw, 380px); padding: 24px; text-align: center; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+.confirm-box::backdrop { background: rgba(0, 0, 0, 0.45); }
+.confirm-box p { margin: 0 0 20px; font-size: 1.15rem; font-weight: 600; }
+.confirm-actions { display: flex; flex-direction: column; gap: 10px; }
